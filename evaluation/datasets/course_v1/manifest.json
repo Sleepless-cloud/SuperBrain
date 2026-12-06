@@ -1,0 +1,23 @@
+{
+  "agent_sha256": "73954918dab0aed304955afc1803edd9ddafb7ce527cb0b90d21822b07edfa00",
+  "annotation_method": "agent-authored questions and extractive source references; no human adjudication",
+  "coordinate_system": "Python character offsets in whitespace-normalized raw_content, half-open [start,end)",
+  "corpus_sha256": "cae2e30f52f902500ef935cc2deae40daa19d7fdeec5b081ebacce66f4282cc4",
+  "dev_document_ids": [
+    3,
+    8,
+    13,
+    18,
+    23,
+    28
+  ],
+  "limitations": [
+    "Paraphrase pairs and multi-document compositions share evidence.",
+    "Administrative/runtime absence cases are controlled negatives, not adversarial proof.",
+    "Course notes may contain factual errors; human review remains required."
+  ],
+  "rag_sha256": "a5e6a81fc10048ef09b9c0e495537215f28ca893c81f42ba2096530e23bea5f4",
+  "reference_scope": "Correctness relative to the supplied notes; not independent textbook truth",
+  "source": "30 imported AI course notes from the local KnowledgeBase database; 2 manual test documents excluded",
+  "version": "knowledge-course-v1"
+}

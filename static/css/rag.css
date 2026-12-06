@@ -1,0 +1,31 @@
+.kb-chat-content a[href^="/documents/?"] {
+    color: var(--c-primary, #7c9aff);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.kb-rag-sources {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(128, 144, 170, .25);
+}
+.kb-rag-sources summary { cursor: pointer; font-size: 13px; }
+.kb-rag-source-list { display: grid; gap: 10px; margin-top: 12px; }
+.kb-rag-source {
+    display: block;
+    padding: 12px;
+    border: 1px solid rgba(128, 144, 170, .25);
+    border-radius: 8px;
+    text-decoration: none !important;
+}
+.kb-rag-source strong, .kb-rag-source span { display: block; }
+.kb-rag-source span { margin-top: 4px; font-size: 12px; opacity: .75; }
+.kb-rag-source p {
+    margin: 8px 0 0;
+    max-height: 140px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    color: var(--c-text, inherit);
+    font-size: 13px;
+    line-height: 1.7;
+}
+.kb-inline-citation { white-space: nowrap; }

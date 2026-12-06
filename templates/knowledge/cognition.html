@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}知识图谱 - SuperBrain{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cognition.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ws-page kb-cognition-page ws-cognition-page">
+    <header class="ws-page-header"><div><div class="ws-breadcrumb"><a href="/library/">知识库</a> <span>/</span> 知识图谱</div><h1>知识图谱</h1><p>查看资料之间的结构与联系，沿着文档节点回到知识库中的原文与学习记录。</p></div><div class="ws-action-row"><button type="button" class="kb-btn kb-btn-secondary" id="btnRefreshCognition"><i class="fas fa-sync-alt" aria-hidden="true"></i> 刷新概览</button><a class="kb-btn kb-btn-primary" href="/review/"><i class="fas fa-redo" aria-hidden="true"></i> 主动回忆</a></div></header>
+    <div class="ws-section-heading ws-learning-topline"><h2>我的学习概览</h2><span class="ws-section-meta">每一点理解，都在逐步积累</span></div>
+    <section class="kb-cognition-stats" id="cognitionStats" aria-label="学习概览"><div class="ws-loading-state"><span class="spinner-inline"></span> 正在读取学习概览…</div></section>
+    <section class="kb-cognition-tabs glass-card ws-cognition-workspace">
+        <div class="kb-cognition-tab-bar" role="tablist" aria-label="学习方式">
+            <button type="button" class="kb-cognition-tab active" data-tab="map" role="tab" id="cognitionTabMap" aria-selected="true" aria-controls="panelMap"><span class="ws-tab-icon mint"><i class="fas fa-project-diagram" aria-hidden="true"></i></span><span><strong>知识地图</strong><small>从文档到清晰的结构</small></span></button>
+            <button type="button" class="kb-cognition-tab" data-tab="insights" role="tab" id="cognitionTabInsights" aria-selected="false" aria-controls="panelInsights" tabindex="-1"><span class="ws-tab-icon amber"><i class="far fa-lightbulb" aria-hidden="true"></i></span><span><strong>联系洞察</strong><small>发现知识之间的联系</small></span></button>
+            <button type="button" class="kb-cognition-tab" data-tab="memory" role="tab" id="cognitionTabMemory" aria-selected="false" aria-controls="panelMemory" tabindex="-1"><span class="ws-tab-icon lilac"><i class="fas fa-brain" aria-hidden="true"></i></span><span><strong>记忆训练</strong><small>用主动回忆巩固理解</small></span></button>
+            <button type="button" class="kb-cognition-tab" data-tab="wrongbook" role="tab" id="cognitionTabWrongbook" aria-selected="false" aria-controls="panelWrongbook" tabindex="-1"><span class="ws-tab-icon blue"><i class="fas fa-book-open" aria-hidden="true"></i></span><span><strong>错题本</strong><small>把易错的地方再学一遍</small></span></button>
+        </div>
+        <div class="kb-cognition-panel active" id="panelMap" role="tabpanel" aria-labelledby="cognitionTabMap">
+            <div class="kb-map-toolbar"><div><span class="ws-eyebrow">整理知识的脉络</span><h2 class="ws-content-title">从一份文档，展开知识地图</h2><span class="ws-section-meta" id="mindmapMeta">输入 @文档名称，梳理文档中的知识结构</span></div><div class="kb-map-toolbar-actions"><span class="ws-map-key-hint">滚轮缩放 · 拖拽平移</span><span class="kb-map-zoom-label" id="mapZoomLabel">100%</span><button type="button" class="kb-btn kb-btn-secondary btn-sm" id="btnResetMapZoom" title="适应全部节点"><i class="fas fa-compress-arrows-alt" aria-hidden="true"></i> 适应视图</button></div></div>
+            <div class="kb-map-layout kb-map-layout-mindmap"><div class="kb-mindmap-canvas-wrap"><canvas id="knowledgeMapCanvas" aria-label="文档思维导图">浏览器不支持画布，请使用现代浏览器查看思维导图。</canvas><div class="kb-mindmap-empty" id="mindmapEmpty"><div class="ws-map-illustration" aria-hidden="true"><span><i class="fas fa-book-open"></i></span><b class="map-dot-one"></b><b class="map-dot-two"></b><b class="map-dot-three"></b></div><h3>给知识一张地图</h3><p>在下方选择一份文档，<br>让核心概念和它们的关系清晰呈现。</p></div><div class="kb-mindmap-composer glass-card"><span class="ws-mindmap-at" aria-hidden="true">@</span><div class="kb-mindmap-input-wrap"><label class="sr-only" for="mindmapInput">选择生成思维导图的文档</label><input type="text" class="kb-mindmap-input" id="mindmapInput" placeholder="输入 @ 选择文档，例如 @图灵测试" autocomplete="off"></div><button type="button" class="kb-btn kb-btn-primary btn-sm" id="btnMindmapSend" title="生成思维导图"><i class="fas fa-magic" aria-hidden="true"></i> 生成地图</button></div></div><aside class="kb-map-detail glass-card" id="mapDetail"><div class="ws-node-placeholder"><span class="ws-icon mint"><i class="fas fa-mouse-pointer" aria-hidden="true"></i></span><span class="ws-eyebrow">节点详情</span><h3>沿着节点，深入理解</h3><p>生成地图后，点击一个节点查看知识要点，并回到来源文档。</p></div></aside></div>
+        </div>
+        <div class="kb-cognition-panel" id="panelInsights" role="tabpanel" aria-labelledby="cognitionTabInsights" hidden>
+            <div class="kb-insights-toolbar"><div><span class="ws-eyebrow">知识之间，还有更多联系</span><h2 class="ws-content-title">联系洞察 <span class="ws-count-badge" id="insightsCount">—</span></h2><p class="ws-section-meta">理解文档为什么相关，以及它们如何相互补充。</p></div><button type="button" class="kb-btn kb-btn-primary btn-sm" id="btnEnrichAllInsights"><i class="fas fa-magic" aria-hidden="true"></i> 解析全部联系</button></div>
+            <div class="kb-insights-grid" id="insightsGrid"></div><div class="kb-insights-empty ws-empty-state" id="insightsEmpty" hidden><span class="ws-empty-icon"><i class="fas fa-link" aria-hidden="true"></i></span><h3>联系，始于更多积累</h3><p>当前还没有文档关联。继续整理资料，逐步建立知识之间的联系。</p><a href="{% url 'knowledge:documents' %}" class="kb-btn kb-btn-secondary">回到知识库 <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+        </div>
+        <div class="kb-cognition-panel" id="panelMemory" role="tabpanel" aria-labelledby="cognitionTabMemory" hidden>
+            <div class="ws-training-header"><div><span class="ws-eyebrow">先回忆，再揭晓</span><h2 class="ws-content-title">今天的记忆练习</h2><p class="ws-section-meta">用自己的话想一想答案，再翻开卡片对照。</p></div><div class="ws-session-progress"><span id="memorySessionLabel">准备开始复习</span><div class="ws-progress-track"><span id="memorySessionProgress" style="width:0%"></span></div></div></div>
+            <div class="kb-memory-layout"><aside class="kb-memory-sidebar glass-card"><div class="ws-sidebar-section-title"><span class="ws-icon lilac"><i class="fas fa-chart-line" aria-hidden="true"></i></span><h3>记忆概况</h3></div><div id="memorySidebarStats"></div><div class="ws-training-sidebar-action"><button type="button" class="kb-btn kb-btn-primary btn-sm btn-block" id="btnGenerateCards"><i class="far fa-clone" aria-hidden="true"></i> 生成记忆卡片</button><p>从知识库生成问答卡片，通过间隔复习巩固记忆。</p></div></aside><section class="kb-memory-main glass-card"><div class="ws-flashcard-heading"><span><i class="far fa-clone" aria-hidden="true"></i> 主动回忆</span><span>先给自己一点思考时间</span></div><div class="kb-flashcard" id="flashcard"><div class="kb-flashcard-meta" id="flashcardMeta"></div><div class="kb-flashcard-front" id="flashcardFront"><div class="ws-empty-state"><span class="ws-empty-icon"><i class="far fa-check-circle" aria-hidden="true"></i></span><h3>此刻没有待复习卡片</h3><p>可以生成一些新卡片，为下次学习做准备。</p></div></div><div class="kb-flashcard-back" id="flashcardBack" hidden></div><div class="kb-flashcard-actions"><button type="button" class="kb-btn kb-btn-primary" id="btnShowAnswer" disabled><i class="far fa-eye" aria-hidden="true"></i> 显示答案</button><button type="button" class="kb-btn kb-btn-secondary" id="btnAddCardToWrongbook" disabled><i class="fas fa-bookmark" aria-hidden="true"></i> 加入错题本</button></div><div class="kb-flashcard-ratings kb-flashcard-ratings-dual" id="flashcardRatings" hidden><button type="button" class="kb-rating unknown" data-rating="unknown"><i class="fas fa-redo" aria-hidden="true"></i> 还没记住</button><button type="button" class="kb-rating known" data-rating="known"><i class="fas fa-check" aria-hidden="true"></i> 已经记住</button></div></div></section></div>
+        </div>
+        <div class="kb-cognition-panel" id="panelWrongbook" role="tabpanel" aria-labelledby="cognitionTabWrongbook" hidden>
+            <div class="ws-training-header"><div><span class="ws-eyebrow">把薄弱处，慢慢补起来</span><h2 class="ws-content-title">重新理解每一道错题</h2><p class="ws-section-meta">从目录中选择题目，回忆、核对，再安排下一次复习。</p></div><span class="ws-neutral-pill"><i class="far fa-clock" aria-hidden="true"></i> 间隔复习</span></div>
+            <div class="kb-memory-layout kb-wrongbook-layout"><aside class="kb-memory-sidebar glass-card"><div class="ws-sidebar-section-title"><span class="ws-icon blue"><i class="fas fa-book-open" aria-hidden="true"></i></span><h3>我的错题本</h3></div><div id="wrongbookSidebarStats"></div><div class="ws-wrongbook-directory-head"><h4>错题目录</h4><span>点击题目开始复习</span></div><div class="kb-wrongbook-list-wrap"><div id="wrongbookList" class="kb-wrongbook-list"></div></div></aside><section class="kb-memory-main glass-card"><div class="ws-flashcard-heading"><span><i class="far fa-bookmark" aria-hidden="true"></i> 错题回顾</span><span>每次回顾，都是一次进步</span></div><div class="kb-flashcard" id="wrongFlashcard"><div class="kb-flashcard-meta" id="wrongFlashcardMeta"></div><div class="kb-flashcard-front" id="wrongFlashcardFront"><div class="ws-empty-state"><span class="ws-empty-icon"><i class="fas fa-book-open" aria-hidden="true"></i></span><h3>选择一道题，重新想一想</h3><p>从左侧目录打开题目，查看题干与解析。</p></div></div><div class="kb-flashcard-back" id="wrongFlashcardBack" hidden></div><div class="kb-flashcard-actions"><button type="button" class="kb-btn kb-btn-primary" id="btnWrongShowAnswer" disabled><i class="far fa-eye" aria-hidden="true"></i> 显示答案</button></div><div class="kb-flashcard-ratings kb-flashcard-ratings-dual" id="wrongFlashcardRatings" hidden><button type="button" class="kb-rating unknown" data-wrong-rating="unknown"><i class="fas fa-redo" aria-hidden="true"></i> 还没记住</button><button type="button" class="kb-rating known" data-wrong-rating="known"><i class="fas fa-check" aria-hidden="true"></i> 已经记住</button></div></div></section></div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block modals %}
+<div class="modal fade" id="mindmapProgressModal" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content kb-agent-loading-modal">
+            <div class="modal-body text-center py-4">
+                <div class="kb-agent-orbit">
+                    <div class="kb-agent-orbit-core"><i class="fas fa-sitemap"></i></div>
+                    <div class="kb-agent-orbit-ring"></div>
+                </div>
+                <h5 class="mt-3 mb-1">生成思维导图中</h5>
+                <p class="text-muted mb-0" id="mindmapProgressText">Agent 正在分析文档内容并构建思维导图...</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="enrichProgressModal" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content kb-agent-loading-modal">
+            <div class="modal-body text-center py-4">
+                <div class="kb-agent-orbit">
+                    <div class="kb-agent-orbit-core"><i class="fas fa-magic"></i></div>
+                    <div class="kb-agent-orbit-ring"></div>
+                </div>
+                <h5 class="mt-3 mb-1">深度解析中</h5>
+                <p class="text-muted mb-2" id="enrichProgressText">Agent 正在分析知识联系...</p>
+                <div class="progress" style="height:6px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" id="enrichProgressBar" role="progressbar" style="width:0%"></div>
+                </div>
+                <button type="button" class="kb-btn kb-btn-secondary btn-sm mt-3" id="enrichProgressCancel">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="cardGenProgressModal" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content kb-agent-loading-modal">
+            <div class="modal-body text-center py-4">
+                <div class="kb-agent-orbit">
+                    <div class="kb-agent-orbit-core"><i class="fas fa-clone"></i></div>
+                    <div class="kb-agent-orbit-ring"></div>
+                </div>
+                <h5 class="mt-3 mb-1">生成记忆卡片</h5>
+                <p class="text-muted mb-2" id="cardGenProgressText">正在处理...</p>
+                <div class="progress" style="height:6px;">
+                    <div class="progress-bar" id="cardGenProgressBar" role="progressbar" style="width:0%"></div>
+                </div>
+                <button type="button" class="kb-btn kb-btn-secondary btn-sm mt-3" id="btnCancelCardGen">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/cognition.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,15 @@
+<dialog id="workspaceCapture" class="uw-dialog uw-capture-dialog" aria-labelledby="captureHeading">
+    <div class="uw-dialog-heading"><div><span class="uw-eyebrow">把内容带进学习空间</span><h2 id="captureHeading">添加一份资料</h2></div><button type="button" data-uw-close-dialog aria-label="关闭">×</button></div>
+    <div class="uw-capture-tabs" role="tablist" aria-label="添加方式"><button type="button" data-uw-capture-mode="file" role="tab" aria-selected="true">上传资料</button><button type="button" data-uw-capture-mode="note" role="tab" aria-selected="false">写一份笔记</button></div>
+    <form id="workspaceCaptureForm">
+        <p id="captureSource" class="uw-capture-source" hidden></p>
+        <div id="captureFileFields"><label class="uw-file-drop" for="captureFile"><span><i class="fas fa-arrow-up" aria-hidden="true"></i></span><strong id="captureFileLabel">选择一份资料</strong><small>PDF、Word、Markdown、TXT · 20 MB 以内</small></label><input id="captureFile" type="file" accept=".pdf,.docx,.md,.markdown,.txt" hidden></div>
+        <label class="uw-field">标题<input name="title" maxlength="255" placeholder="填写标题，也可以保留文件名"></label>
+        <label class="uw-field" id="captureNoteFields" hidden>笔记正文<textarea name="text" rows="7" maxlength="50000" placeholder="写下理解，或粘贴值得保存的原文。"></textarea></label>
+        <details class="uw-capture-context"><summary>保留来源与阅读线索</summary><label class="uw-field">阅读情境<textarea name="context" rows="2" maxlength="3000" placeholder="记录为什么保存，以及希望记住的重点。"></textarea></label><label class="uw-field">来源链接<input name="source_url" type="url" maxlength="1000" placeholder="https://…"></label><label class="uw-field">关键词<input name="cues" placeholder="填写线索，用逗号分隔"></label></details>
+        <label class="uw-checkbox"><input name="build_memory" type="checkbox"> 同时梳理知识，生成有原文依据的回忆卡</label>
+        <label class="uw-field uw-capture-model" id="captureModelField">学习模型<select name="provider" aria-label="学习模型"></select></label>
+        <p id="captureError" class="uw-inline-error" role="alert" hidden></p>
+        <div class="uw-dialog-footer"><span id="captureSaveHint">原文保存后，随时可以开始学习。</span><button type="submit" class="kb-btn kb-btn-primary" id="captureSubmit">保存资料</button></div>
+    </form>
+</dialog>

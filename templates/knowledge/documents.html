@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}文件管理 - SuperBrain{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'vendor/katex/katex.min.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ws-page kb-explorer-page ws-library-page">
+    <header class="ws-page-header">
+        <div>
+            <div class="ws-breadcrumb"><a href="/library/">知识库</a> <span>/</span> 文件管理</div>
+            <h1>文件管理</h1>
+            <p>整理目录与编辑原文，研读、关联和回忆记录保留在同一份资料下。</p>
+        </div>
+        <div class="ws-action-row">
+            <button type="button" class="kb-btn kb-btn-secondary" id="btnRefreshTree" title="刷新目录">
+                <i class="fas fa-sync-alt"></i> 刷新
+            </button>
+            <button type="button" class="kb-btn kb-btn-secondary" data-library-action="new-doc"><i class="fas fa-plus" aria-hidden="true"></i> 新建文档</button>
+            <button type="button" class="kb-btn kb-btn-primary" data-library-action="import-local"><i class="fas fa-arrow-up" aria-hidden="true"></i> 导入资料</button>
+        </div>
+    </header>
+
+    <div class="ws-library-overview"><div><span class="ws-icon mint"><i class="far fa-folder-open" aria-hidden="true"></i></span><span>我的资料库</span><strong id="libraryDocCount">—</strong><small>份文档</small><span class="ws-overview-divider"></span><strong id="libraryFolderCount">—</strong><small>个文件夹</small></div><span id="libraryImportStatus" role="status">PDF、Word、Markdown、TXT 都可以收藏在这里</span></div>
+
+    <div class="kb-explorer-layout">
+        <aside class="kb-explorer-sidebar glass-card">
+            <div class="ws-library-sidebar-head"><h2><i class="fas fa-folder" aria-hidden="true"></i> 资料目录</h2><button type="button" class="ws-icon-button" data-library-action="new-folder" title="新建文件夹" aria-label="新建文件夹"><i class="fas fa-folder-plus" aria-hidden="true"></i></button></div>
+            <div class="kb-sidebar-toolbar">
+                <label class="ws-input-icon"><i class="fas fa-search" aria-hidden="true"></i><input type="search" class="form-control form-control-sm" id="treeFilter" placeholder="查找文档或文件夹" aria-label="查找文档或文件夹"></label>
+                <div class="kb-tree-action-bar">
+                    <span class="ws-section-meta">全部资料</span>
+                    <button type="button" class="kb-btn kb-btn-secondary btn-sm" id="btnMultiSelect" title="多选">
+                        <i class="far fa-check-square"></i> 多选
+                    </button>
+                </div>
+            </div>
+            <div class="ws-library-selection" id="librarySelectionBar" hidden><span id="librarySelectionCount">已选 0 项</span><button type="button" data-library-action="move" title="移动选中项" aria-label="移动选中项"><i class="fas fa-folder-open" aria-hidden="true"></i></button><button type="button" data-library-action="delete" title="删除选中项" aria-label="删除选中项"><i class="far fa-trash-alt" aria-hidden="true"></i></button></div>
+            <div class="kb-tree-scroll" id="fsTree">
+                <div class="text-center p-3 text-muted"><span class="spinner-inline"></span> 加载目录...</div>
+            </div>
+            <div class="ws-library-sidebar-foot"><i class="far fa-lightbulb" aria-hidden="true"></i> 右键或点击 ··· 管理文档</div>
+        </aside>
+
+        <section class="kb-explorer-main glass-card">
+            <div class="ws-editor-breadcrumb"><span><i class="far fa-file-alt" aria-hidden="true"></i> <span id="documentTitleBreadcrumb">阅读与编辑</span></span><span class="ws-neutral-pill">Markdown</span></div>
+            <div class="kb-editor-empty" id="editorEmpty">
+                <span class="ws-library-empty-art"><i class="far fa-file-alt" aria-hidden="true"></i><span>✦</span></span>
+                <span class="ws-eyebrow">给想法留一页空白</span><h2>打开一份文档，继续思考</h2>
+                <p>在左侧选择资料，或从一份新笔记开始。<br>编辑、阅读和原文定位，都在同一个工作区。</p>
+                <div class="ws-action-row"><button type="button" class="kb-btn kb-btn-primary" data-library-action="new-doc"><i class="fas fa-plus" aria-hidden="true"></i> 新建笔记</button><button type="button" class="kb-btn kb-btn-secondary" data-library-action="import-local"><i class="fas fa-upload" aria-hidden="true"></i> 导入文档</button></div>
+                <button type="button" class="ws-library-dropzone" id="libraryDropzone" data-library-action="import-local"><i class="fas fa-cloud-upload-alt" aria-hidden="true"></i><span>也可以将文件拖到这里</span><small>PDF / DOCX / MD / TXT</small></button>
+            </div>
+
+            <div class="kb-editor-panel" id="editorPanel" style="display:none;">
+                <div class="kb-editor-toolbar">
+                    <input type="text" class="form-control form-control-sm kb-doc-title" id="docTitleInput" placeholder="文档标题">
+                    <div class="kb-editor-actions">
+                        <span class="kb-save-status" id="saveStatus"></span>
+                        <a class="kb-btn kb-btn-secondary btn-sm" id="docTeamLink" href="/studio/" target="_blank" rel="noopener" title="使用已保存的原文启动协作"><i class="fas fa-project-diagram" aria-hidden="true"></i> 研学</a>
+                        <button class="kb-btn kb-btn-secondary btn-sm" id="btnTogglePreview" title="切换阅读/编辑">
+                            <i class="fas fa-eye" id="previewIcon"></i>
+                            <span id="previewLabel">阅读</span>
+                        </button>
+                        <button class="kb-btn kb-btn-primary btn-sm" id="btnSaveDoc">
+                            <i class="fas fa-save"></i> 保存
+                        </button>
+                        <button class="kb-btn kb-btn-danger btn-sm" id="btnDeleteDoc" title="删除当前文档" aria-label="删除当前文档">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="kb-editor-body" id="editorBody">
+                    <div class="kb-editor-source" id="editorSourceWrap">
+                        <textarea id="markdownEditor" placeholder="在此编辑 Markdown，输入 / 触发快捷命令..."></textarea>
+                        <ul class="kb-slash-menu" id="slashMenu" style="display:none;"></ul>
+                    </div>
+                    <div class="kb-editor-preview markdown-body" id="markdownPreview"></div>
+                </div>
+                <div class="ws-editor-statusbar"><span><i class="fas fa-align-left" aria-hidden="true"></i> <span id="editorCharCount">0</span> 个字符</span><span><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>S</kbd> 保存 <span class="ws-statusbar-dot">·</span> 输入 <kbd>/</kbd> 使用快捷命令</span></div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="kb-context-menu" id="contextMenu" style="display:none;">
+    <button type="button" data-action="new-doc"><i class="fas fa-file"></i> 新建文档</button>
+    <button type="button" data-action="new-folder"><i class="fas fa-folder-plus"></i> 新建文件夹</button>
+    <button type="button" data-action="import-local"><i class="fas fa-file-import"></i> 从本地导入</button>
+    <button type="button" data-action="extract-knowledge"><i class="fas fa-brain"></i> 知识抽取</button>
+    <button type="button" data-action="expand-document"><i class="fas fa-magic"></i> 根据内容完善文档</button>
+    <button type="button" data-action="classify"><i class="fas fa-tag"></i> 设置分类</button>
+    <button type="button" data-action="move"><i class="fas fa-arrows-alt"></i> 移动到</button>
+    <hr>
+    <button type="button" data-action="rename"><i class="fas fa-edit"></i> 重命名</button>
+    <button type="button" data-action="delete" class="danger"><i class="fas fa-trash"></i> 删除</button>
+</div>
+
+<input type="file" id="localImportInput" style="display:none;" accept=".pdf,.docx,.md,.markdown,.txt" multiple>
+{% endblock %}
+
+{% block modals %}
+<div class="modal fade" id="promptModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="promptModalTitle">输入</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="关闭弹窗"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <input type="text" class="form-control" id="promptModalInput">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="kb-btn kb-btn-secondary" data-dismiss="modal">取消</button>
+                <button type="button" class="kb-btn kb-btn-primary" id="promptModalOk">确定</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="extractConfirmModal" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-brain"></i> 知识抽取</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="关闭弹窗"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <p id="extractConfirmText" class="mb-0">是否对该文档进行知识抽取？</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="kb-btn kb-btn-secondary" id="extractConfirmNo">否</button>
+                <button type="button" class="kb-btn kb-btn-primary" id="extractConfirmYes">是，开始抽取</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="expandConfirmModal" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-magic"></i> 根据内容完善文档</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="关闭弹窗"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <p id="expandConfirmText" class="mb-0">是否基于文档内容，由 Agent 撰写一份完整笔记？</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="kb-btn kb-btn-secondary" id="expandConfirmNo">否</button>
+                <button type="button" class="kb-btn kb-btn-primary" id="expandConfirmYes">是，开始撰写</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="agentLoadingModal" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content kb-agent-loading-modal">
+            <div class="modal-body text-center py-4">
+                <div class="kb-agent-orbit">
+                    <div class="kb-agent-orbit-core"><i class="fas fa-robot"></i></div>
+                    <div class="kb-agent-orbit-ring"></div>
+                </div>
+                <h5 class="mt-3 mb-1" id="agentLoadingTitle">Agent 正在思考</h5>
+                <p class="text-muted mb-3" id="agentLoadingSubtitle" style="font-size:0.88rem;">请稍候...</p>
+                <button type="button" class="kb-btn kb-btn-secondary btn-sm" id="agentLoadingCancel">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="extractPreviewModal" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">知识抽取结果</h5>
+                    <small class="text-muted" id="extractPreviewMeta"></small>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="关闭弹窗"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body markdown-body kb-agent-preview" id="extractPreviewBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="kb-btn kb-btn-secondary" id="extractRejectBtn">不替换</button>
+                <button type="button" class="kb-btn kb-btn-primary" id="extractAcceptBtn">替换文档</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="expandPreviewModal" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">文档完善预览</h5>
+                    <small class="text-muted" id="expandPreviewMeta"></small>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="关闭弹窗"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body markdown-body kb-agent-preview" id="expandPreviewBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="kb-btn kb-btn-secondary" id="expandRejectBtn">不替换</button>
+                <button type="button" class="kb-btn kb-btn-primary" id="expandAcceptBtn">替换文档</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="classifyModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-tag"></i> 设置分类</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="关闭弹窗"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mb-2" id="classifyModalHint" style="font-size:0.88rem;"></p>
+                <label for="classifyCategorySelect">选择分类</label>
+                <select class="form-control" id="classifyCategorySelect"></select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="kb-btn kb-btn-secondary" data-dismiss="modal">取消</button>
+                <button type="button" class="kb-btn kb-btn-primary" id="classifyModalConfirm">确定</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="moveModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-arrows-alt"></i> 移动到</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="关闭弹窗"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mb-2" id="moveModalHint" style="font-size:0.88rem;"></p>
+                <label for="moveTargetSelect">目标文件夹</label>
+                <select class="form-control" id="moveTargetSelect">
+                    <option value="">根目录</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="kb-btn kb-btn-secondary" data-dismiss="modal">取消</button>
+                <button type="button" class="kb-btn kb-btn-primary" id="moveModalConfirm">确定移动</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/vendor/marked.min.js' %}"></script>
+<script src="{% static 'vendor/katex/katex.min.js' %}"></script>
+<script src="{% static 'vendor/katex/auto-render.min.js' %}"></script>
+<script src="{% static 'js/editor.js' %}"></script>
+<script src="{% static 'js/doc-agent.js' %}"></script>
+<script src="{% static 'js/explorer.js' %}"></script>
+{% endblock %}

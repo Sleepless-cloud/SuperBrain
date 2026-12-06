@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% if workspace_page == 'home' %}工作台{% elif workspace_page == 'resource' %}阅读与学习{% else %}知识库{% endif %} · SuperBrain{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'vendor/katex/katex.min.css' %}">{% endblock %}
+{% block content %}
+<div class="ws-page uw-page" id="learningWorkspace" data-page="{{ workspace_page }}" data-resource="{{ resource_id }}">
+{% if workspace_page == 'home' %}
+    <header class="uw-page-heading"><div><span class="uw-eyebrow" id="workspaceDate">今天，也是积累的一天</span><h1>继续你的学习<span class="uw-title-dot">.</span></h1><p>读过的内容、形成的理解和待巩固的知识，都在这里。</p></div><button class="kb-btn kb-btn-secondary" type="button" data-uw-capture="note"><i class="fas fa-plus"></i> 记下一个想法</button></header>
+    <section class="uw-onboarding" id="workspaceOnboarding" aria-labelledby="onboardingTitle" hidden><span class="uw-onboarding-icon"><i class="far fa-compass" aria-hidden="true"></i></span><div><h2 id="onboardingTitle">第一次使用？从一份资料开始。</h2><p id="onboardingDescription">花几分钟，了解如何添加资料、研读、关联笔记，再通过回忆把知识留下来。</p></div><a class="kb-btn kb-btn-secondary" href="/guide/" id="onboardingLink">跟着教程上手 <i class="fas fa-arrow-right" aria-hidden="true"></i></a><button type="button" class="uw-onboarding-dismiss" data-guide-dismiss aria-label="暂时收起新手引导">暂时收起</button></section>
+    <section id="workspaceOverview" aria-live="polite" class="uw-overview"><div class="ws-loading-state">正在连接你的学习记录…</div></section>
+    <div class="uw-dashboard-grid"><section class="uw-section"><div class="uw-section-head"><div><span class="uw-eyebrow">接着上次的思考</span><h2>继续阅读与理解</h2></div><a href="/library/" class="uw-text-link">全部资料 <i class="fas fa-arrow-right"></i></a></div><div id="workspaceRecent" class="uw-recent-list"></div></section><section id="workspaceRecall" class="uw-recall-panel"></section></div>
+    <section class="uw-section uw-library-preview"><div class="uw-section-head"><div><span class="uw-eyebrow">从收藏，再向前一步</span><h2>接下来，可以深入这些资料</h2></div><a href="/library/" class="uw-text-link">选择其它资料 <i class="fas fa-arrow-right"></i></a></div><div id="workspaceShelf" class="uw-resource-grid"></div></section>
+    <section class="uw-activity-section"><div class="uw-section-head"><h2>最近的学习任务</h2><a class="uw-text-link" href="/studio/">查看分工与记录 <i class="fas fa-arrow-right"></i></a></div><div id="workspaceActivity"></div></section>
+{% elif workspace_page == 'library' %}
+    <header class="uw-page-heading"><div><span class="uw-eyebrow">同一份原文，持续生长的理解</span><h1>我的知识库<span class="uw-title-dot">.</span></h1><p>论文、笔记和资料统一收藏，知识关联与回忆练习随原文保留。</p></div><button class="kb-btn kb-btn-primary" type="button" data-uw-capture="file"><i class="fas fa-plus"></i> 添加资料</button></header>
+    <div class="uw-library-toolbar"><nav class="uw-filters" aria-label="资料筛选"><button type="button" data-uw-filter="all" class="active">全部资料</button><button type="button" data-uw-filter="paper">论文</button><button type="button" data-uw-filter="note">笔记与文档</button><button type="button" data-uw-filter="studied">已学习</button><button type="button" data-uw-filter="due">待复习</button></nav><form id="workspaceSearch" class="uw-library-search"><i class="fas fa-search" aria-hidden="true"></i><input name="q" type="search" placeholder="搜索标题、原文或阅读线索" aria-label="搜索知识库"><button type="submit" aria-label="搜索"><i class="fas fa-arrow-right"></i></button></form></div>
+    <div class="uw-library-meta"><span id="workspaceResultCount" aria-live="polite">正在读取资料…</span><div><a href="/search/">原文检索</a><a href="/cognition/">知识图谱</a><a href="/optimize/">整理建议</a><a href="/documents/?manage=1">文件管理</a><a href="/api/brain/export/">导出笔记</a></div></div>
+    <div id="workspaceResources" class="uw-resource-grid uw-library-grid"></div><div id="workspacePagination" class="uw-pagination"></div>
+{% else %}
+    <div id="resourceWorkspace" aria-live="polite"><div class="ws-loading-state">正在打开原文、知识与回忆记录…</div></div>
+{% endif %}
+</div>
+<dialog id="workspaceImage" class="uw-image-dialog"><button type="button" data-uw-close-image aria-label="关闭图片">×</button><img id="workspaceFullImage" alt="原始资料图像"><p id="workspaceImageCaption"></p></dialog>
+<dialog id="workspaceLinkDialog" class="uw-dialog"><div class="uw-dialog-heading"><div><span class="uw-eyebrow">连接已有理解</span><h2>关联一份资料</h2></div><button type="button" data-uw-close-dialog aria-label="关闭">×</button></div><form id="workspaceLinkSearch" class="uw-dialog-search"><input name="q" type="search" placeholder="搜索要关联的论文或笔记" aria-label="搜索关联资料"><button type="submit" class="kb-btn kb-btn-secondary">查找</button></form><div id="workspaceLinkResults"></div><p class="uw-muted">关联后，两份资料都能找到彼此。</p></dialog>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/vendor/marked.min.js' %}"></script><script src="{% static 'vendor/katex/katex.min.js' %}"></script><script src="{% static 'js/markdown-render.js' %}"></script>{% endblock %}

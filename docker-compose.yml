@@ -1,0 +1,38 @@
+services:
+  web:
+    image: knowledge-main-web
+    build:
+      context: .
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:-docker.m.daocloud.io/library/python:3.12-slim}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=docker-dev-secret-key
+      - IMPORT_KB_PATH=/import/knowledge_base/人工智能/人工智能导论/core
+    volumes:
+      - app_data:/app/data
+      - app_uploads:/app/uploads
+      - ../CircuitEval-main/knowledge_base:/import/knowledge_base:ro
+  worker:
+    image: knowledge-main-web
+    entrypoint: ["python", "manage.py", "brain_worker", "--concurrency", "2"]
+    env_file:
+      - .env
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=docker-dev-secret-key
+    volumes:
+      - app_data:/app/data
+      - app_uploads:/app/uploads
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  app_data:
+  app_uploads:

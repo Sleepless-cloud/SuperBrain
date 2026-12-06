@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}新手教程 · SuperBrain{% endblock %}
+{% block content %}
+<div class="ws-page uw-page uw-guide" id="learningGuide">
+    <header class="uw-page-heading"><div><span class="uw-eyebrow">从第一份资料，到第一次主动回忆</span><h1>新手教程<span class="uw-title-dot">.</span></h1><p>按六个步骤走一遍，学会让资料、理解和记忆一起运作。</p></div><a href="/" class="kb-btn kb-btn-secondary"><i class="fas fa-arrow-left" aria-hidden="true"></i> 返回工作台</a></header>
+    <div class="uw-guide-progress"><div><span id="guideProgressText" aria-live="polite">已读 0 / 6 步</span><span>约 5 分钟 · 可随时回来继续</span></div><div class="uw-guide-progress-track" role="progressbar" id="guideProgressBar" aria-label="教程阅读进度" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="guideProgressFill"></span></div></div>
+    <nav class="uw-guide-steps" aria-label="教程步骤">
+        <a href="#models" data-guide-step="models"><span class="uw-guide-step-number">01</span><strong>准备模型</strong><small>让 AI 能够参与学习</small><i class="fas fa-check" aria-hidden="true" hidden></i></a>
+        <a href="#capture" data-guide-step="capture"><span class="uw-guide-step-number">02</span><strong>添加资料</strong><small>论文与笔记统一保存</small><i class="fas fa-check" aria-hidden="true" hidden></i></a>
+        <a href="#study" data-guide-step="study"><span class="uw-guide-step-number">03</span><strong>研读核对</strong><small>理解方法，保留依据</small><i class="fas fa-check" aria-hidden="true" hidden></i></a>
+        <a href="#connect" data-guide-step="connect"><span class="uw-guide-step-number">04</span><strong>连接理解</strong><small>让笔记和原文关联</small><i class="fas fa-check" aria-hidden="true" hidden></i></a>
+        <a href="#ask" data-guide-step="ask"><span class="uw-guide-step-number">05</span><strong>带资料提问</strong><small>围绕读过的内容追问</small><i class="fas fa-check" aria-hidden="true" hidden></i></a>
+        <a href="#review" data-guide-step="review"><span class="uw-guide-step-number">06</span><strong>主动回忆</strong><small>检验理解，安排复习</small><i class="fas fa-check" aria-hidden="true" hidden></i></a>
+    </nav>
+
+    <section class="uw-guide-complete" id="guideComplete" hidden aria-live="polite"><span><i class="fas fa-check" aria-hidden="true"></i></span><div><h2>教程已读完，接下来用自己的资料走一遍。</h2><p>添加一份资料，梳理知识，记下理解，再完成一次回忆。你也可以随时从顶部「使用教程」回来看。</p></div><a href="/library/" class="kb-btn kb-btn-primary">去知识库开始 <i class="fas fa-arrow-right"></i></a></section>
+
+    <article class="uw-guide-lesson" id="models" data-guide-panel="models" tabindex="-1" aria-labelledby="guideModelsHeading">
+        <div class="uw-guide-copy"><span class="uw-eyebrow">第一步 · 准备</span><h2 id="guideModelsHeading">先为学习空间配置模型</h2><p class="uw-guide-lead">保存和阅读原文可以先开始。研读、对话、出题和教练反馈需要模型 API。</p>
+            <ol class="uw-guide-instructions"><li><strong>打开左下角「模型与设置」。</strong><p>选择你使用的服务商，如智谱、DeepSeek 或 OpenAI。</p></li><li><strong>填写连接信息并保存。</strong><p>使用你的账户可调用的模型标识、API Base URL 和 API Key；勾选「设为项目默认模型」可用于后续学习。</p></li><li><strong>第一次使用，角色模型先沿用默认即可。</strong><p>以后可分别为理解、关联、核查和教学角色选择模型。</p></li></ol>
+            <div class="uw-guide-context" id="guideModelStatus" role="status">保存连接后，就可以让 AI 参与研读与回忆练习。</div>
+            <div class="uw-guide-actions"><a href="/settings/models/" class="kb-btn kb-btn-primary">打开模型设置 <i class="fas fa-arrow-right"></i></a><a href="#capture" class="uw-text-link" data-guide-go="capture">先了解怎么保存资料</a></div>
+        </div><aside class="uw-guide-visual" aria-label="模型配置位置示意"><span class="uw-guide-visual-label">在「模型与设置」中操作</span><div class="uw-guide-demo-window"><span class="uw-guide-demo-title"><i class="fas fa-sliders-h"></i> 模型连接</span><div class="uw-guide-demo-field"><span>服务商</span><strong>选择你的 API 服务商</strong></div><div class="uw-guide-demo-field"><span>模型标识</span><strong>账户支持的模型 ID</strong></div><div class="uw-guide-demo-field"><span>API Base URL</span><strong>服务商提供的兼容接口地址</strong></div><div class="uw-guide-demo-field"><span>API Key</span><strong>••••••••••••</strong></div><span class="uw-guide-demo-action">保存连接</span></div><p>这里是操作示意。实际信息请在模型设置中填写；教程不会发起模型调用。</p></aside>
+    </article>
+
+    <article class="uw-guide-lesson" id="capture" data-guide-panel="capture" tabindex="-1" aria-labelledby="guideCaptureHeading">
+        <div class="uw-guide-copy"><span class="uw-eyebrow">第二步 · 收集</span><h2 id="guideCaptureHeading">把第一份资料放进知识库</h2><p class="uw-guide-lead">论文、普通文档和自己的笔记，都从「添加资料」开始。</p>
+            <ol class="uw-guide-instructions"><li><strong>点击左侧「添加资料」。</strong><p>上传 PDF、Word、Markdown 或 TXT，单份文件不超过 20 MB。论文优先使用可复制文字的 PDF。</p></li><li><strong>也可以切换到「写一份笔记」。</strong><p>写下自己的理解，或粘贴需要保存的原文；正文至少 5 个字符。标题可以手动填写。</p></li><li><strong>保留一些以后找得回的线索。</strong><p>展开「保留来源与阅读线索」，填写阅读情境、来源链接和关键词。以后可用关键词和阅读情境在知识库中查找。</p></li><li><strong>选择是否立即开始学习。</strong><p>勾选「同时梳理知识」会使用所选模型 API 生成研读与回忆卡；也可先保存资料，以后再学。原文会先保存。</p></li></ol>
+            <div class="uw-guide-actions"><button type="button" class="kb-btn kb-btn-primary" data-uw-capture="file"><i class="fas fa-plus"></i> 试着添加资料</button><button type="button" class="kb-btn kb-btn-secondary" data-uw-capture="note">写一份笔记</button></div>
+        </div><aside class="uw-guide-visual" aria-label="添加资料后的去向"><span class="uw-guide-visual-label">一次保存，同一处管理</span><div class="uw-guide-source-types"><span><i class="far fa-file-pdf"></i> 论文</span><span><i class="far fa-file-alt"></i> 文档</span><span><i class="fas fa-pen"></i> 笔记</span></div><span class="uw-guide-demo-arrow">↓</span><div class="uw-guide-demo-window"><span class="uw-guide-demo-title"><i class="far fa-folder-open"></i> 我的知识库</span><p>原始内容 + 来源 + 阅读线索</p><div class="uw-guide-demo-tags"><span>论文</span><span>笔记与文档</span><span>待复习</span></div></div><p>资料保存后会打开它的详情页。原文、学习结果和回忆卡都围绕这一份资料保留。</p></aside>
+    </article>
+
+    <article class="uw-guide-lesson" id="study" data-guide-panel="study" tabindex="-1" aria-labelledby="guideStudyHeading">
+        <div class="uw-guide-copy"><span class="uw-eyebrow">第三步 · 理解</span><h2 id="guideStudyHeading">让 Agent 研读，再沿引用核对</h2><p class="uw-guide-lead">先找到核心问题、方法和证据，再决定哪些知识值得长期记住。</p>
+            <ol class="uw-guide-instructions"><li><strong>在知识库打开资料，点击「开始学习」。</strong><p>已研读过的资料会显示「重新梳理」。任务进度留在资料页，也可从顶部「学习任务」查看角色分工。</p></li><li><strong>切换到「知识与研读」。</strong><p>在知识提要中看背景、结论与局限；在方法与流程中区分架构、训练和测试。论文还可查看图表与研究脉络。</p></li><li><strong>展开「核对原文」。</strong><p>每项结论保留原句与来源。图表可返回整页核对，可提取的表格支持 CSV 导出。</p></li><li><strong>留意覆盖范围。</strong><p>长文可能按预算跨页采样；页面会提示本轮使用的原文范围。模型的核查结论仍需对照原文阅读。</p></li></ol>
+            <div class="uw-guide-context" data-guide-resource-status>有资料后，可以从资料页开始这一步。</div><div class="uw-guide-actions"><a class="kb-btn kb-btn-primary" href="/library/" data-guide-context-link="study">打开资料查看研读 <i class="fas fa-arrow-right"></i></a><a class="uw-text-link" href="/studio/">查看学习任务</a></div>
+        </div><aside class="uw-guide-visual" aria-label="协作研读流程"><span class="uw-guide-visual-label">学习任务中的分工</span><div class="uw-guide-role-flow"><span><i class="far fa-file-alt"></i> 取证：读取原文与图表</span><b>↓</b><div><span>结构师<br><small>理解与拆解</small></span><span>关联师<br><small>背景与辨析</small></span></div><b>↓</b><span>核查员 · 核对结论</span><b>↓</b><span>记忆教练 · 生成回忆题</span><b>↓</b><span>核查与归档</span></div><p>角色输出、引用和执行记录可以查看。学习过程中可先阅读原文，任务完成后再回来看产物。</p></aside>
+    </article>
+
+    <article class="uw-guide-lesson" id="connect" data-guide-panel="connect" tabindex="-1" aria-labelledby="guideConnectHeading">
+        <div class="uw-guide-copy"><span class="uw-eyebrow">第四步 · 关联</span><h2 id="guideConnectHeading">把自己的理解接回原文</h2><p class="uw-guide-lead">一份资料可以连接阅读笔记、已有知识和后续思考。</p>
+            <ol class="uw-guide-instructions"><li><strong>阅读时，点击资料页上的「记笔记」。</strong><p>写下理解并保存，笔记会自动关联到这份资料，不需要重复上传原文。</p></li><li><strong>在「关联笔记」查看连接。</strong><p>笔记和原资料两端都可以找到彼此。点击「关联已有资料」可搜索并连接知识库里的内容。</p></li><li><strong>阅读候选资料，再确认关联。</strong><p>相关线索来自方法名或主题关键词匹配；点击「建立关联」后才会保存关系。</p></li><li><strong>需要对照多份内容时，再发起共同学习。</strong><p>在顶部「学习任务」选择最多 5 份资料，写下比较或理解目标，完成后保留共同研读关系。</p></li></ol>
+            <div class="uw-guide-actions"><a class="kb-btn kb-btn-primary" href="/library/" data-guide-context-link="connections">打开资料试着关联 <i class="fas fa-arrow-right"></i></a></div>
+        </div><aside class="uw-guide-visual" aria-label="资料与笔记之间的关系"><span class="uw-guide-visual-label">从一份资料，长出自己的理解</span><div class="uw-guide-connection-map"><span class="uw-guide-map-source"><i class="far fa-file-alt"></i> 原始资料</span><span class="uw-guide-demo-arrow">↕</span><div><span><i class="fas fa-pen"></i> 阅读笔记</span><span><i class="fas fa-link"></i> 已有知识</span></div></div><p>关联保存的是内容之间的连接。以后从笔记回到原文，或从原文找回当时的想法。</p></aside>
+    </article>
+
+    <article class="uw-guide-lesson" id="ask" data-guide-panel="ask" tabindex="-1" aria-labelledby="guideAskHeading">
+        <div class="uw-guide-copy"><span class="uw-eyebrow">第五步 · 追问</span><h2 id="guideAskHeading">带着这份资料，继续问清楚</h2><p class="uw-guide-lead">从资料页进入对话，会自动携带当前资料作为参考范围。</p>
+            <ol class="uw-guide-instructions"><li><strong>点击资料页的「问这份资料」。</strong><p>进入学习助手后，输入框上方会出现资料标签，表示本次对话携带的参考资料。</p></li><li><strong>围绕疑问继续追问。</strong><p>可以询问核心问题、方法区别、实验结论或难以理解的段落。需要选择更多资料时，在输入框用 @ 选择。</p></li><li><strong>按需要选择对话模式。</strong><p>自动模式会决定是否检索；直接对话可进行普通交流；知识库模式优先参考资料。没有可靠引用时，模型回答会单独标明。</p></li><li><strong>跟着输出阅读，也可以停止。</strong><p>模型回答会逐步显示，生成时发送按钮切换为停止。需要保存自己的新理解时，再把它写成关联笔记。</p></li></ol>
+            <div class="uw-guide-actions"><a class="kb-btn kb-btn-primary" href="/generate/" data-guide-context-link="ask">去学习助手试试 <i class="fas fa-arrow-right"></i></a></div>
+        </div><aside class="uw-guide-visual" aria-label="带资料提问的位置示意"><span class="uw-guide-visual-label">在「学习助手」中</span><div class="uw-guide-demo-window"><span class="uw-guide-demo-title"><i class="far fa-comment-dots"></i> 学习助手</span><span class="uw-guide-demo-chip"><i class="far fa-file-alt"></i> 当前选中的资料 <span>×</span></span><p class="uw-guide-demo-input">写下关于这份资料的问题…</p><div class="uw-guide-demo-tags"><span>自动</span><span>直接对话</span><span>知识库</span></div></div><p>移除资料标签可改变参考范围。回答中的引用用于返回原文，模型的一般回答会注明未引用知识库。</p></aside>
+    </article>
+
+    <article class="uw-guide-lesson" id="review" data-guide-panel="review" tabindex="-1" aria-labelledby="guideReviewHeading">
+        <div class="uw-guide-copy"><span class="uw-eyebrow">第六步 · 巩固</span><h2 id="guideReviewHeading">先试着回忆，再对照答案</h2><p class="uw-guide-lead">看懂之后，用自己的话讲一遍，找出仍需要巩固的部分。</p>
+            <ol class="uw-guide-instructions"><li><strong>从工作台或「主动回忆」开始练习。</strong><p>这里按到期时间安排卡片；在资料页的「回忆卡」也能练习某一份资料，包括主动巩固尚未到期的内容。</p></li><li><strong>先作答，暂时不看原文。</strong><p>写下还记得的部分。想不起来时可点「给一点线索」，也可请教练对照回答提供反馈。</p></li><li><strong>点击「对照答案」，核对来源。</strong><p>查看参考答案与原句；有疑问时，从页面上的链接返回这份资料。</p></li><li><strong>根据刚才的回忆情况评分。</strong><p>选择忘记、想得吃力、能说清楚或很熟练。「忘记」会在约 10 分钟后再练，其余档位按评分安排下一次。</p></li></ol>
+            <div class="uw-guide-actions"><a class="kb-btn kb-btn-primary" href="/review/" data-guide-context-link="review">打开回忆练习 <i class="fas fa-arrow-right"></i></a><a class="uw-text-link" href="/library/" data-guide-context-link="cards">查看资料的回忆卡</a></div>
+        </div><aside class="uw-guide-visual" aria-label="一次回忆练习的顺序"><span class="uw-guide-visual-label">每一轮的小循环</span><div class="uw-guide-review-loop"><span><b>1</b> 先用自己的话回答</span><span><b>2</b> 看答案，核对原句</span><span><b>3</b> 按实际回忆情况评分</span><span><b>4</b> 到期后再练习一次</span></div><p>评分决定下一次练习时间；教练反馈帮助发现遗漏。回忆成功率来自你的自评记录。</p></aside>
+    </article>
+
+    <div class="uw-guide-navigation" id="guideNavigation" hidden><button type="button" class="kb-btn kb-btn-secondary" id="guidePrevious"><i class="fas fa-arrow-left"></i> 上一步</button><span>阅读进度保存在当前浏览器</span><button type="button" class="kb-btn kb-btn-primary" id="guideReadNext">这一步已了解，继续 <i class="fas fa-arrow-right"></i></button></div>
+
+    <section class="uw-guide-reference"><div class="uw-section-head"><h2>先认清这四个词</h2><button type="button" class="uw-guide-reset" id="guideReset" hidden>重新阅读教程</button></div><dl><div><dt>资料</dt><dd>你上传的文件或写下的笔记，是后续学习的原始来源。</dd></div><div><dt>研读结果</dt><dd>从资料中整理出的解释、方法与结论，保留对应原文依据。</dd></div><div><dt>回忆卡</dt><dd>围绕资料设计的问题与参考答案，用于主动回忆和间隔练习。</dd></div><div><dt>学习任务</dt><dd>Agent 分工研读、核查和生成回忆卡的执行过程，可查看进度与失败阶段。</dd></div></dl></section>
+    <section class="uw-guide-faq"><h2>使用中可能遇到的问题</h2>
+        <details><summary>还没配置 API，能先使用吗？</summary><p>可以先保存笔记、上传文件、阅读原文和查找已有资料。AI 研读、对话与教练反馈需要配置模型。填写 API Key 不代表服务已验证可调用，实际结果以学习任务状态为准。</p></details>
+        <details><summary>学习任务失败或一直没有结果，怎么办？</summary><p>先打开顶部「学习任务」，查看失败阶段与提示。确认模型配置、额度和网络后，可点击「从已完成阶段继续」或资料页的「继续学习」。已保存的原文会保留；有效阶段可复用，无效阶段会重试。</p></details>
+        <details><summary>上传 PDF 后没有完整研读结果，怎么办？</summary><p>扫描 PDF 需要先做 OCR；当前应用不自动执行 OCR。单次最多处理前 60 页，长文还可能按上下文预算采样。请查看页面覆盖提示，使用「原始资料」核对全文。</p></details>
+        <details><summary>为什么对话里的内容没有自动出现在知识库？</summary><p>对话会话与知识库资料分别保存。需要长期保留的内容，请写成笔记；在资料页点击「记笔记」，还能保留与原文的关联。</p></details>
+        <details><summary>会修改我的原文件吗？怎样导入或导出？</summary><p>上传资料时保存的是项目中的副本，不会修改你原来目录或 Obsidian Vault 的文件。Markdown 可从「添加资料」或「文件管理」导入；知识库工具行的「导出笔记」可下载保存内容。</p></details>
+    </section>
+</div>
+{% endblock %}

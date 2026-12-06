@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-10-20T11:14:25.567847+00:00",
+  "metrics": {
+    "completion_tokens": 3,
+    "elapsed_ms": 1400,
+    "llm_calls": 1,
+    "max_llm_calls": 1,
+    "prompt_tokens": 15,
+    "timeout_seconds": 210,
+    "usage_complete": true,
+    "usage_reported_calls": 1
+  },
+  "model": "glm-4-flash",
+  "model_calls": [
+    {
+      "completion_tokens": 3,
+      "elapsed_ms": 1399,
+      "model": "glm-4-flash",
+      "prompt_tokens": 15,
+      "provider": "zhipu",
+      "stage": "plan",
+      "status": "completed",
+      "step_id": "plan"
+    }
+  ],
+  "provider": "zhipu",
+  "status": "available"
+}

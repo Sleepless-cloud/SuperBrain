@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}知识优化 - SuperBrain{% endblock %}
+
+{% block content %}
+<div class="ws-page kb-optimize-page ws-quality-page">
+    <header class="ws-page-header"><div><div class="ws-breadcrumb">工作空间 <span>/</span> 知识优化</div><h1>让每一份笔记，更进一步</h1><p>补充摘要、完善结构、整理重复内容，让知识库更容易使用。</p></div><div class="ws-action-row kb-optimize-header-actions"><button type="button" class="kb-btn kb-btn-secondary" id="btnRefreshOptimize"><i class="fas fa-sync-alt" aria-hidden="true"></i> 刷新</button><button type="button" class="kb-btn kb-btn-secondary" id="btnSmartClassify"><i class="fas fa-tags" aria-hidden="true"></i> 一键分类</button><button type="button" class="kb-btn kb-btn-primary" id="btnBatchSummary"><i class="fas fa-magic" aria-hidden="true"></i> 批量优化摘要</button></div></header>
+    <section class="ws-quality-banner"><span class="ws-icon mint"><i class="fas fa-seedling" aria-hidden="true"></i></span><div><strong>好的整理，让下次阅读更轻松</strong><p>从待优化文档开始，逐步补齐摘要、分类与结构。</p></div><a href="{% url 'knowledge:documents' %}" class="ws-text-link">查看知识库 <i class="fas fa-arrow-right" aria-hidden="true"></i></a></section>
+    <section class="kb-optimize-stats" id="optimizeStats" aria-label="文档质量概览">
+        <div class="kb-opt-stat-card"><div class="ws-quality-metric-label"><span>就绪文档</span><span class="ws-icon mint"><i class="far fa-file-alt" aria-hidden="true"></i></span></div><strong class="kb-opt-stat-val" id="statReady">—</strong><span class="kb-opt-stat-label">已完成解析的资料</span></div>
+        <div class="kb-opt-stat-card warn"><div class="ws-quality-metric-label"><span>缺少摘要</span><span class="ws-icon amber"><i class="fas fa-align-left" aria-hidden="true"></i></span></div><strong class="kb-opt-stat-val" id="statNoSummary">—</strong><span class="kb-opt-stat-label">补充摘要，快速把握重点</span></div>
+        <div class="kb-opt-stat-card warn"><div class="ws-quality-metric-label"><span>尚未分类</span><span class="ws-icon lilac"><i class="fas fa-tags" aria-hidden="true"></i></span></div><strong class="kb-opt-stat-val" id="statUncategorized">—</strong><span class="kb-opt-stat-label">为文档找到合适的位置</span></div>
+        <div class="kb-opt-stat-card"><div class="ws-quality-metric-label"><span>平均健康度</span><span class="ws-icon blue"><i class="fas fa-chart-pie" aria-hidden="true"></i></span></div><strong class="kb-opt-stat-val" id="statHealth">—</strong><span class="kb-opt-stat-label">文档结构与完整性概览</span></div>
+        <div class="kb-opt-stat-card"><div class="ws-quality-metric-label"><span>疑似重复</span><span class="ws-icon neutral"><i class="far fa-clone" aria-hidden="true"></i></span></div><strong class="kb-opt-stat-val" id="statDuplicates">—</strong><span class="kb-opt-stat-label">扫描后显示相似文档对</span></div>
+    </section>
+    <div class="kb-optimize-layout">
+        <aside class="kb-optimize-sidebar glass-card"><div class="kb-optimize-sidebar-head"><div><span class="ws-eyebrow">逐份完善</span><h2>文档诊断</h2></div><span class="ws-count-badge" id="qualityDocCount">—</span></div><div class="kb-optimize-filters"><label class="ws-input-icon"><i class="fas fa-search" aria-hidden="true"></i><input type="search" class="form-control form-control-sm" id="docSearch" placeholder="搜索文档名称" aria-label="搜索待优化文档"></label><div class="kb-opt-filter-chips"><button type="button" class="kb-opt-chip active" data-filter="all">全部</button><button type="button" class="kb-opt-chip" data-filter="issues">待优化</button><button type="button" class="kb-opt-chip" data-filter="no-summary">缺摘要</button></div></div><div class="kb-optimize-doc-list" id="docList"><div class="ws-loading-state"><span class="spinner-inline"></span> 正在读取文档…</div></div><div class="ws-quality-list-legend"><span><i class="kb-opt-health-dot good" aria-hidden="true"></i> 良好</span><span><i class="kb-opt-health-dot mid" aria-hidden="true"></i> 可完善</span><span><i class="kb-opt-health-dot low" aria-hidden="true"></i> 待整理</span></div></aside>
+        <section class="kb-optimize-workspace glass-card"><div class="kb-optimize-empty" id="workspaceEmpty"><span class="ws-empty-icon"><i class="fas fa-sliders-h" aria-hidden="true"></i></span><span class="ws-eyebrow">让整理更有方向</span><h2>选择一份文档，看看还能完善什么</h2><p>查看摘要、了解健康度，按建议逐步调整。<br>原始文档始终可以回到知识库中阅读和编辑。</p><div class="ws-quality-steps"><span><b>01</b> 选择文档</span><i class="fas fa-chevron-right" aria-hidden="true"></i><span><b>02</b> 阅读诊断</span><i class="fas fa-chevron-right" aria-hidden="true"></i><span><b>03</b> 完善内容</span></div></div>
+            <div class="kb-optimize-panel" id="workspacePanel" style="display:none;"><div class="kb-optimize-panel-head"><div><span class="ws-eyebrow">当前文档</span><h2 id="panelDocTitle">文档</h2><div class="kb-optimize-panel-meta" id="panelDocMeta"></div></div><div class="kb-optimize-panel-actions"><a class="kb-btn kb-btn-secondary btn-sm" id="btnOpenDoc" href="/documents/" target="_blank" rel="noopener"><i class="fas fa-external-link-alt" aria-hidden="true"></i> 打开原文</a><button type="button" class="kb-btn kb-btn-primary btn-sm" id="btnOptimizeSummary"><i class="fas fa-magic" aria-hidden="true"></i> 优化摘要</button></div></div>
+                <div class="ws-quality-health"><div class="ws-health-ring" id="healthScoreRing"><span id="healthScoreText">—</span></div><div class="ws-quality-health-copy"><div><h3>文档健康度</h3><span>结构与完整性检查</span></div><div class="kb-optimize-health-track" role="progressbar" aria-label="文档健康度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="healthScoreTrack"><div class="kb-optimize-health-fill" id="healthScoreBar"></div></div><p>结合摘要、分类和内容结构，了解这份文档还可以如何完善。</p></div></div>
+                <div class="kb-optimize-tabs" role="tablist" aria-label="文档优化内容"><button type="button" class="kb-optimize-tab active" data-tab="summary" role="tab" id="qualitySummaryTab" aria-controls="tabSummary" aria-selected="true"><i class="fas fa-align-left" aria-hidden="true"></i> 文档摘要</button><button type="button" class="kb-optimize-tab" data-tab="suggestions" role="tab" id="qualitySuggestionsTab" aria-controls="tabSuggestions" aria-selected="false"><i class="far fa-lightbulb" aria-hidden="true"></i> 改进建议</button></div>
+                <div class="kb-optimize-tab-panel active" id="tabSummary" role="tabpanel" aria-labelledby="qualitySummaryTab"><div class="ws-summary-kicker"><span>快速掌握文档重点</span><i class="fas fa-quote-right" aria-hidden="true"></i></div><div class="kb-optimize-summary-box" id="summaryBox"><p class="text-muted mb-0">暂无摘要，点击「优化摘要」生成。</p></div></div><div class="kb-optimize-tab-panel" id="tabSuggestions" role="tabpanel" aria-labelledby="qualitySuggestionsTab"><div id="suggestionsList"></div></div>
+            </div>
+        </section>
+    </div>
+    <section class="kb-optimize-dup glass-card"><div class="kb-optimize-dup-head"><div><span class="ws-eyebrow">为知识库减一点负担</span><h2><i class="far fa-clone" aria-hidden="true"></i> 重复内容检查</h2><p class="ws-section-meta">找出相似文档，阅读对照后再决定如何整理。</p></div><div class="kb-optimize-dup-controls"><label for="dupThreshold">相似度阈值</label><input type="range" id="dupThreshold" min="50" max="95" value="65"><output for="dupThreshold" id="dupThresholdVal">65%</output><button type="button" class="kb-btn kb-btn-secondary" id="btnScanDup"><i class="fas fa-search" aria-hidden="true"></i> 开始扫描</button></div></div><div class="kb-optimize-dup-list" id="duplicateList"><div class="ws-duplicate-empty"><span class="ws-duplicate-files" aria-hidden="true"><i class="far fa-file-alt"></i><i class="far fa-file-alt"></i></span><div><h3>哪些内容，也许可以放在一起？</h3><p>选择相似度阈值并开始扫描。检查结果仅供整理参考。</p></div></div></div></section>
+</div>
+{% endblock %}
+
+{% block modals %}
+<div class="modal fade" id="smartClassifyModal" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-tags"></i> 一键分类</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="关闭弹窗"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">将使用 Agent 对所有「未分类」文档自动归类到已有分类中，是否继续？</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="kb-btn kb-btn-secondary" data-dismiss="modal">取消</button>
+                <button type="button" class="kb-btn kb-btn-primary" id="smartClassifyYes">开始分类</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="smartClassifyLoadingModal" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content kb-agent-loading-modal">
+            <div class="modal-body text-center py-4">
+                <div class="kb-agent-orbit">
+                    <div class="kb-agent-orbit-core"><i class="fas fa-robot"></i></div>
+                    <div class="kb-agent-orbit-ring"></div>
+                </div>
+                <h5 class="mt-3 mb-1">分类中</h5>
+                <p class="text-muted mb-0" id="smartClassifyProgress" style="font-size:0.88rem;">Agent 正在分析未分类文档...</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="fullSummaryModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">完整摘要</h5>
+                    <small class="text-muted" id="fullSummaryDocTitle"></small>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="关闭弹窗"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="kb-optimize-full-summary" id="fullSummaryBody"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="kb-btn kb-btn-secondary" data-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/optimize.js' %}"></script>
+{% endblock %}

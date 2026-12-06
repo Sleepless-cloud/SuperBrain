@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}学习助手 - SuperBrain{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/rag.css' %}">
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+<link rel="stylesheet" href="{% static 'vendor/katex/katex.min.css' %}">
+{% endblock %}
+{% block content %}
+<div class="kb-chat-page">
+    <header class="chat-page-header">
+        <div><div class="chat-eyebrow">工作空间 <span>/</span> 学习助手</div><h1>学习助手<span class="chat-title-dot">.</span></h1></div>
+        <div class="ws-action-row"><button type="button" class="chat-new-button" id="openTeamBtn"><i class="fas fa-project-diagram" aria-hidden="true"></i> 协作研学</button><button type="button" class="chat-new-button" id="newChatBtn"><i class="fas fa-plus" aria-hidden="true"></i> 新对话</button></div>
+    </header>
+    <section class="kb-chat-shell" aria-label="学习助手对话">
+        <div class="chat-session-bar">
+            <span class="chat-session-title"><span class="chat-status-dot {% if not active_provider.available %}is-offline{% endif %}"></span> SuperBrain Assistant</span>
+            <label class="chat-model-label" title="选择本次对话使用的模型"><i class="fas fa-cube" aria-hidden="true"></i><select id="chatProviderSelect" aria-label="对话模型"><option value="{{ active_provider.id }}">{{ active_provider.model|default:"尚未配置模型" }}</option></select><a href="/settings/models/" aria-label="模型设置" title="模型设置"><i class="fas fa-sliders-h"></i></a></label>
+        </div>
+        <div class="kb-chat-messages" id="chatMessages" role="log" aria-label="对话记录" aria-live="off" tabindex="0">
+            <div class="kb-chat-welcome" id="chatWelcome">
+                <div class="chat-welcome-icon" aria-hidden="true">✦</div>
+                <span class="chat-welcome-eyebrow">从一个问题开始</span>
+                <h2>今天想了解什么？</h2>
+                <p>聊一个想法，读懂一份笔记，或把知识变成练习。<br>需要参考文档时，输入 <kbd>@</kbd> 选择你的资料。</p>
+                <div class="chat-suggestions">
+                    <button type="button" data-prompt="你是什么模型？"><span class="suggestion-icon mint"><i class="far fa-comment-dots" aria-hidden="true"></i></span><strong>先聊一聊</strong><span>了解助手与当前模型</span><i class="fas fa-arrow-up" aria-hidden="true"></i></button>
+                    <button type="button" data-prompt="请基于知识库总结机器学习的核心概念"><span class="suggestion-icon blue"><i class="far fa-file-alt" aria-hidden="true"></i></span><strong>梳理知识</strong><span>从资料中提炼重点</span><i class="fas fa-arrow-up" aria-hidden="true"></i></button>
+                    <button type="button" data-prompt="请基于知识库出三道机器学习选择题，并给出解析"><span class="suggestion-icon amber"><i class="fas fa-layer-group" aria-hidden="true"></i></span><strong>检验理解</strong><span>用几道练习巩固所学</span><i class="fas fa-arrow-up" aria-hidden="true"></i></button>
+                </div>
+            </div>
+        </div>
+        <button class="chat-scroll-button" id="scrollToBottomBtn" type="button" aria-label="滚动到最新消息" hidden><i class="fas fa-arrow-down" aria-hidden="true"></i></button>
+        <div class="kb-chat-composer">
+            <div class="chat-composer-card">
+                <div class="kb-context-chips" id="contextChips"></div>
+                <div class="kb-question-panel" id="questionPanel" style="display:none;">
+                    <span class="kb-chat-label">题型</span>
+                    <div class="kb-qtype-group" id="qTypeGroup">
+                        <button type="button" class="kb-qtype-btn active" data-qtype="choice">选择题</button>
+                        <button type="button" class="kb-qtype-btn" data-qtype="judge">判断题</button>
+                        <button type="button" class="kb-qtype-btn" data-qtype="short">简答题</button>
+                        <button type="button" class="kb-qtype-btn" data-qtype="calc">计算题</button>
+                    </div>
+                    <label class="kb-chat-label" for="qCount">题量</label>
+                    <input type="number" class="form-control form-control-sm kb-qcount" id="qCount" value="1" min="1" max="20">
+                </div>
+                <div class="kb-input-wrap">
+                    <label class="sr-only" for="chatInput">输入问题</label>
+                    <textarea id="chatInput" rows="2" placeholder="输入你的问题，或 @ 选择参考文档…" aria-describedby="chatInputHint"></textarea>
+                    <ul class="kb-mention-menu" id="mentionMenu" style="display:none;" aria-label="可引用文档"></ul>
+                </div>
+                <div class="chat-composer-tools">
+                    <div class="chat-tool-group">
+                        <div class="chat-mode-switch" role="group" aria-label="回答模式">
+                            <button type="button" class="active" data-mode="auto" aria-pressed="true"><i class="fas fa-magic" aria-hidden="true"></i> 自动</button>
+                            <button type="button" data-mode="chat" aria-pressed="false">直接对话</button>
+                            <button type="button" data-mode="knowledge" aria-pressed="false"><i class="fas fa-book-open" aria-hidden="true"></i> 知识库</button>
+                        </div>
+                        <button type="button" class="chat-thinking-toggle" id="thinkingBtn" aria-pressed="false" {% if not active_provider.supports_thinking %}disabled title="当前配置的模型不支持独立思考输出，可切换支持思考的模型"{% else %}title="启用当前模型的思考模式"{% endif %}><i class="fas fa-brain" aria-hidden="true"></i> 深度思考</button>
+                    </div>
+                    <button type="button" class="kb-send-btn" id="sendBtn" title="发送消息" aria-label="发送消息" disabled><i class="fas fa-arrow-up" aria-hidden="true"></i></button>
+                </div>
+            </div>
+            <div class="chat-composer-foot">
+                <div class="kb-quick-actions" role="group" aria-label="快捷任务">
+                    <button type="button" class="kb-quick-btn" data-quick="question"><i class="far fa-edit" aria-hidden="true"></i> 出题</button>
+                    <button type="button" class="kb-quick-btn" data-quick="explain"><i class="far fa-lightbulb" aria-hidden="true"></i> 解释</button>
+                    <button type="button" class="kb-quick-btn" data-quick="exam"><i class="far fa-clipboard" aria-hidden="true"></i> 出卷</button>
+                </div>
+                <span id="chatInputHint">Enter 发送 · Shift + Enter 换行</span>
+            </div>
+            <p class="chat-mode-hint" id="modeHint">自动选择直接回答或参考知识库，引用会单独标明。</p>
+        </div>
+    </section>
+    <span id="chatLiveStatus" class="sr-only" role="status" aria-live="polite"></span>
+</div>
+{{ active_provider|json_script:"activeProvider" }}
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/vendor/marked.min.js' %}"></script>
+<script src="{% static 'vendor/katex/katex.min.js' %}"></script>
+<script src="{% static 'js/markdown-render.js' %}"></script>
+<script src="{% static 'js/generate.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{
+  "agent_cases": 100,
+  "chunks": 338,
+  "documents": 30,
+  "human_reviewed": 0,
+  "rag_cases": 300,
+  "rag_categories": {
+    "literal": 90,
+    "multi_document": 60,
+    "paraphrase": 90,
+    "scope_negative": 30,
+    "unanswerable": 30
+  },
+  "rag_splits": {
+    "dev": 60,
+    "test": 240
+  },
+  "status": "valid",
+  "unique_evidence_spans": 88
+}

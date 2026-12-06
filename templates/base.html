@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SuperBrain - 学习与记忆工作空间{% endblock %}</title>
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="icon" type="image/png" href="{% static 'logo.png' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/learning/learning.css' %}">
+    <link rel="stylesheet" href="{% static 'css/knowledge.css' %}">
+    <link rel="stylesheet" href="{% static 'css/workspace.css' %}">
+    {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/pages.css' %}">
+    {% block page_css %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/unified.css' %}">
+    <link rel="stylesheet" href="{% static 'css/guide.css' %}">
+</head>
+<body>
+    <a class="ws-skip-link" href="#mainWorkspace">跳到主要内容</a>
+    <div class="constellation-bg">
+        <canvas id="constellationCanvas"></canvas>
+    </div>
+
+    <button class="mobile-toggle" id="mobileToggle" onclick="toggleSidebar()" aria-label="切换导航">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <nav class="sidebar uw-sidebar" id="sidebar" aria-label="主导航">
+        <a class="brand-title" href="/"><span class="uw-brand-mark"><i class="fas fa-layer-group" aria-hidden="true"></i></span><span class="brand-text">SuperBrain<small>你的个人学习空间</small></span></a>
+        <button class="uw-sidebar-add" type="button" data-uw-capture="file"><i class="fas fa-plus" aria-hidden="true"></i> 添加资料 <kbd>＋</kbd></button>
+        <div class="nav-menu"><ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/"><i class="fas fa-th-large" aria-hidden="true"></i><span>工作台</span></a></li>
+            <li class="nav-item"><a class="nav-link {% if '/library/' in request.path or '/documents/' in request.path or '/search/' in request.path or '/cognition/' in request.path or '/organize/' in request.path or '/optimize/' in request.path %}active{% endif %}" href="/library/"><i class="far fa-folder-open" aria-hidden="true"></i><span>知识库</span></a></li>
+            <li class="nav-item"><a class="nav-link {% if '/review/' in request.path %}active{% endif %}" href="/review/"><i class="fas fa-redo" aria-hidden="true"></i><span>主动回忆</span></a></li>
+            <li class="nav-item"><a class="nav-link {% if '/generate/' in request.path %}active{% endif %}" href="/generate/"><i class="far fa-comment-dots" aria-hidden="true"></i><span>学习助手</span></a></li>
+        </ul></div>
+        <div class="uw-sidebar-note"><span class="uw-loop-mark"><i class="fas fa-infinity" aria-hidden="true"></i></span><p>从一份资料开始，<br>把理解留在知识库里。</p><span>收集 · 理解 · 关联 · 回忆</span></div>
+        <a class="uw-sidebar-settings {% if '/settings/models/' in request.path %}active{% endif %}" href="/settings/models/"><span class="uw-local-dot" aria-hidden="true"></span><span>我的学习空间<small>模型与设置</small></span><i class="fas fa-cog" aria-hidden="true"></i></a>
+    </nav>
+
+    <main class="main-content" id="mainWorkspace">
+        <div id="notification-container"></div>
+        <div class="uw-appbar"><span class="uw-appbar-label">我的学习空间 <span>/</span> {% if request.path == '/' %}工作台{% elif '/guide/' in request.path %}新手教程{% elif '/library/' in request.path or '/documents/' in request.path or '/search/' in request.path or '/cognition/' in request.path or '/optimize/' in request.path %}知识库{% elif '/review/' in request.path %}主动回忆{% elif '/generate/' in request.path %}学习助手{% elif '/studio/' in request.path %}学习任务{% else %}设置{% endif %}</span><div><a class="uw-global-search" href="/library/?focus=search"><i class="fas fa-search" aria-hidden="true"></i><span>搜索资料与线索</span><kbd>⌕</kbd></a><a class="uw-task-link {% if '/studio/' in request.path %}active{% endif %}" href="/studio/"><i class="fas fa-project-diagram" aria-hidden="true"></i><span>学习任务</span></a><a class="uw-guide-link {% if '/guide/' in request.path %}active{% endif %}" href="/guide/" aria-label="打开新手教程" title="新手教程"><i class="far fa-question-circle" aria-hidden="true"></i><span>使用教程</span></a></div></div>
+        {% block content %}{% endblock %}
+    </main>
+
+    {% include 'knowledge/capture_dialog.html' %}
+    {% block modals %}{% endblock %}
+
+    <script src="{% static 'vendor/jquery/jquery.min.js' %}"></script>
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/common.js' %}"></script>
+    <script src="{% static 'js/workspace.js' %}"></script>
+    <script src="{% static 'js/guide.js' %}"></script>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        (function() {
+            var canvas = document.getElementById('constellationCanvas');
+            if (!canvas || getComputedStyle(canvas.parentElement).display === 'none') return;
+            var ctx = canvas.getContext('2d');
+            var particles = [];
+            var PARTICLE_COUNT = 60;
+            var MAX_DIST = 120;
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            for (var i = 0; i < PARTICLE_COUNT; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.3,
+                    vy: (Math.random() - 0.5) * 0.3,
+                    r: Math.random() * 1.5 + 0.5,
+                    color: Math.random() > 0.5 ? 'rgba(13,148,136,' : 'rgba(99,102,241,'
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (var i = 0; i < particles.length; i++) {
+                    var p = particles[i];
+                    p.x += p.vx; p.y += p.vy;
+                    if (p.x < 0) p.x = canvas.width;
+                    if (p.x > canvas.width) p.x = 0;
+                    if (p.y < 0) p.y = canvas.height;
+                    if (p.y > canvas.height) p.y = 0;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color + '0.25)';
+                    ctx.fill();
+                    for (var j = i + 1; j < particles.length; j++) {
+                        var p2 = particles[j];
+                        var dx = p.x - p2.x, dy = p.y - p2.y;
+                        var dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < MAX_DIST) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = 'rgba(120,113,108,' + ((1 - dist / MAX_DIST) * 0.08) + ')';
+                            ctx.lineWidth = 0.5;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

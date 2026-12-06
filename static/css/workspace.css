@@ -1,0 +1,30 @@
+/* Shared workspace shell. */
+body { background: #f8faf9; background-image: none; }
+.constellation-bg { display: none; }
+.sidebar { background: #f1f5f3; border-right: 1px solid #e3e9e6; backdrop-filter: none; }
+.sidebar::before, .sidebar::after { display: none; }
+.sb-brand-icon { display:grid; place-items:center; width:33px; height:37px; color:#6d9477; font-size:25px; flex-shrink:0; }
+.brand-text small { display:block; font-size:8px; letter-spacing:.13em; color:#829285; font-weight:400; margin-top:7px; }
+.sidebar .brand-title { gap:12px; }
+.sidebar .sb-tools-label { margin:20px 0 1px; padding-bottom:10px; list-style:none; }
+.sidebar .nav-link { font-size:12px; padding-top:12px; padding-bottom:12px; }
+.sidebar .nav-item { margin-bottom:5px; }
+.brand-title { padding: 29px 24px 25px; font-size: 1.12rem; letter-spacing: -.035em; border: 0; }
+.nav-menu { padding: 14px 12px; }
+.nav-menu .nav-item { padding: 0; }
+.nav-menu .nav-link { margin: 4px 0; padding: 13px 16px !important; border-radius: 10px; font-size: .88rem; font-weight: 500; color: #62706a !important; }
+.nav-menu .nav-link i { width: 20px; margin-right: 0; font-size: .95rem; }
+.nav-menu .nav-link:hover { background: #e7eeea; color: #246c55 !important; transform: none; }
+.nav-menu .nav-link.active { background: #dfebe4; box-shadow: none; color: #216249 !important; border-color: transparent; }
+.nav-menu .nav-link.active::before, .nav-menu .nav-link.active::after { display: none; }
+.sidebar-version { padding: 20px 24px; font-size: .7rem; color: #8a9890; letter-spacing: .02em; }
+.main-content { padding: 32px 40px; }
+.page-header { margin-bottom: 26px; }
+.page-header h1 { font-size: 1.75rem; letter-spacing: -.04em; }
+.page-header p { font-size: .88rem; color: #7a8780; line-height: 1.7; }
+.glass-card { box-shadow: 0 2px 12px #203d2c04; border-color: #e5ebe7; }
+.glass-card:hover { box-shadow: 0 5px 18px #203d2c07; }
+button:focus-visible, a:focus-visible { outline: 2px solid #478f71; outline-offset: 4px; }
+@media (max-width: 900px) { .main-content { padding: 24px; } }
+@media (max-width: 768px) { .main-content { margin-left: 0; padding: 62px 18px 24px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
